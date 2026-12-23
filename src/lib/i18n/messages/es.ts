@@ -28,6 +28,12 @@ export const es: Messages = {
     editPage: "Editar esta página",
     breadcrumb: "Ruta de navegación",
   },
+  explainer: {
+    play: "Reproducir",
+    pause: "Pausar",
+    replay: "Repetir",
+    step: "Paso {n} de {total}",
+  },
   search: {
     label: "Buscar en la documentación",
     placeholder: "Buscar páginas y endpoints de la API…",

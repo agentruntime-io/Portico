@@ -2,6 +2,7 @@
 @import "../styles/doc.css";
 @import "../styles/home.css";
 @import "../styles/controls.css";
+@import "../styles/explainer.css";
 @plugin "@tailwindcss/typography";
 
 /* Match Tailwind `dark:` utilities to the site theme toggle, not OS preference. */

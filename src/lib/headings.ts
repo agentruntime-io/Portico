@@ -24,7 +24,10 @@ export function extractHeadings(markdown: string): PageHeading[] {
     if (!match) continue;
 
     const custom = splitHeadingCustomId(match[2]);
-    const text = custom.text.replace(/\[(.*?)\]\(.*?\)/g, "$1").trim();
+    const text = custom.text
+      .replace(/\[(.*?)\]\(.*?\)/g, "$1")
+      .replace(/`/g, "")
+      .trim();
     const base = custom.id ?? slugifyHeading(text);
     if (!base) continue;
 
