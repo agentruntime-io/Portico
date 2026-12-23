@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `npm run validate` now fails on links to a section that does not exist (`/page#section` and `#section`). It uses the same heading ids as the rendered page
+
 ## [0.4.0] - 2026-11-13
 
 ### Added

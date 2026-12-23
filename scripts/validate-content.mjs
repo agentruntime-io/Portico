@@ -2,7 +2,7 @@
  * Validates a content repository (docs.json + MDX) and its OpenAPI specs.
  *
  * Checks: docs.json nav, every MDX page compiles (same remark plugins as the app),
- * only registered JSX components are used, internal links resolve, GFM tables are
+ * only registered JSX components are used, internal links and their #sections resolve, GFM tables are
  * not split by blank lines, MDX expressions that reference undefined names (a bare `{id}` throws
  * at render time), OpenAPI specs parse, changelog frontmatter.
  */
@@ -24,6 +24,7 @@ import {
   loadSiteYaml,
   resolveContentFile,
 } from "./content-config.mjs";
+import { collectPageAnchors, linkFragment } from "./mdx-anchors.mjs";
 import { findUndefinedExpressions } from "./mdx-expressions.mjs";
 import { transformHeadingIds } from "../src/lib/mdx-heading-ids.mjs";
 
@@ -193,6 +194,10 @@ async function main() {
     routes.add(r.source.replace(/\/+$/, "") || "/");
   }
 
+  // Section links are checked after every page has been parsed: the target may come later.
+  const anchorsByRoute = new Map();
+  const sectionLinks = [];
+
   // Per-page MDX checks.
   for (const rel of await listMdx(contentRoot)) {
     const file = path.join(contentRoot, rel);
@@ -213,6 +218,9 @@ async function main() {
       problems.push(`${line ? at(line) : label}: MDX compile error — ${reason}`);
       continue;
     }
+
+    const pageRoute = "/" + label.replace(/\.mdx$/i, "").replace(/(^|\/)index$/, "");
+    anchorsByRoute.set(pageRoute, collectPageAnchors(tree));
 
     for (const hit of findUndefinedExpressions(tree)) {
       problems.push(
@@ -244,6 +252,15 @@ async function main() {
       }
       for (const href of hrefs) {
         const target = normalizeLink(href);
+        const fragment = linkFragment(href);
+        if (fragment && (target || href.startsWith("#"))) {
+          sectionLinks.push({
+            where: at(node.position?.start.line ?? 1),
+            href,
+            target: target ?? pageRoute,
+            fragment,
+          });
+        }
         if (!target) continue;
         if (routes.has(target)) continue;
         if (APP_ROUTE_PREFIXES.some((p) => target === p || target.startsWith(`${p}/`))) continue;
@@ -269,6 +286,14 @@ async function main() {
       problems.push(
         `${at(line)}: blank line between table rows — the table will render as raw text (is the file double-spaced?)`,
       );
+    }
+  }
+
+  // Redirect sources and app routes have no MDX file here, so their sections are not checked.
+  for (const { where, href, target, fragment } of sectionLinks) {
+    const anchors = anchorsByRoute.get(target);
+    if (anchors && !anchors.has(fragment)) {
+      problems.push(`${where}: broken section link ${href} (no heading or id "${fragment}" on ${target})`);
     }
   }
 
