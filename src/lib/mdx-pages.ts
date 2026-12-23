@@ -90,7 +90,6 @@ export function isMarketingHomePage(body: string): boolean {
 export function mdxNeedsProseEnhancements(body: string): boolean {
   return (
     bodyUsesMdxComponents(body) &&
-    !isMarketingHomePage(body) &&
     (/```mermaid/.test(body) || /```[a-z]/i.test(body))
   );
 }

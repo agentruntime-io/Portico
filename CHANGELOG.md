@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Code blocks on a home page have their header and Copy button
+- Card icons: `hard-drive`, `layout-template` and `refresh-cw`
 - Article text is centred between the sidebar and the page contents on wide screens
 - The page contents list no longer shows the backticks of code in headings
 
