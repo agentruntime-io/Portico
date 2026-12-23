@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Explainer`, a visual explainer for MDX pages: actors joined by a line, a token that moves between them, and tabs that compare versions of the same story. It plays once when scrolled into view, can be paused and stepped through, and respects reduced motion
 - `npm run validate` now fails on links to a section that does not exist (`/page#section` and `#section`). It uses the same heading ids as the rendered page
+
+### Fixed
+
+- Article text is centred between the sidebar and the page contents on wide screens
+- The page contents list no longer shows the backticks of code in headings
 
 ## [0.4.0] - 2026-11-13
 

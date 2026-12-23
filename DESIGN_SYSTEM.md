@@ -447,6 +447,34 @@ Markdown and MDX fences are highlighted at build time via **Shiki** + `rehype-pr
 
 The home components (`HomePage`, `Hero`, `Section`, `Card`, `CardGroup`, `Band`, `TaskList`, `Task`) are in 9.1.
 
+### 5.5b-2 Visual explainer (`mdx-explainer.tsx`, `explainer-player.tsx`)
+
+`Explainer` tells a short story on one picture: actors joined by a line, a token that moves between them, step dots, a caption for each moment, and tabs that compare versions of the story (works, refused, too late). Use it where a reader must understand an order of events or why something did not happen. Use a diagram for structure and a table for lookups.
+
+| Element | Props | Notes |
+|---------|-------|-------|
+| `Explainer` | `title` | Holds the `Actor`s and `Scenario`s |
+| `Actor` | `id`, `title`, `icon` | Two to four; more do not fit a phone |
+| `Scenario` | `title`, `token` | A tab. `token` is the text that moves. MDX after the moments, such as code, shows under them |
+| `Moment` | `at`, `badge`, `tone` (`ok`, `bad`, `wait`), `states`, `cut` | Children are the caption. `states="pump: offline; cloud: waiting"` stays until changed. `cut` breaks the line before that actor |
+
+````mdx
+<Explainer title="A command to a pump that is offline">
+  <Actor id="app" title="App" icon="workflow" />
+  <Actor id="pump" title="Pump" icon="cpu" />
+
+  <Scenario title="Offline" token="open">
+    <Moment at="app" cut="pump" states="pump: offline">The app sends a command.</Moment>
+    <Moment at="app" badge="not_connected" tone="bad" cut="pump">It fails at once.</Moment>
+  </Scenario>
+</Explainer>
+````
+
+- Plays once when 60% visible, then stops on the last moment. Pause, replay and the step dots are always available. With reduced motion it never plays by itself.
+- The picture is hidden from screen readers, so each caption must make sense alone. Without JavaScript the captions show as a list.
+- `ok` is a fixed green rather than the brand colour, which can be close to the red of `bad`.
+- `npm run validate` fails when a moment names an unknown actor.
+
 ### 5.5c Page actions
 
 `PageCrumbs` (`page-actions.tsx`) is the breadcrumb row above the title: `Group › Page` in mono caps (11.5px, `--ink-3`), the group from the `docs.json` navigation and the page as `aria-current="page"`, with the **Copy link** ghost button (`CopyPageButton`) right-aligned. Long trails truncate with an ellipsis; under 640px the button shows only its icon.

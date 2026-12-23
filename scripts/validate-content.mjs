@@ -25,6 +25,7 @@ import {
   resolveContentFile,
 } from "./content-config.mjs";
 import { collectPageAnchors, linkFragment } from "./mdx-anchors.mjs";
+import { findExplainerProblems } from "./mdx-explainers.mjs";
 import { findUndefinedExpressions } from "./mdx-expressions.mjs";
 import { transformHeadingIds } from "../src/lib/mdx-heading-ids.mjs";
 
@@ -59,6 +60,10 @@ const KNOWN_COMPONENTS = new Set([
   "Band",
   "TaskList",
   "Task",
+  "Explainer",
+  "Actor",
+  "Scenario",
+  "Moment",
 ]);
 
 /** Route prefixes rendered by the app rather than from an MDX file. */
@@ -221,6 +226,10 @@ async function main() {
 
     const pageRoute = "/" + label.replace(/\.mdx$/i, "").replace(/(^|\/)index$/, "");
     anchorsByRoute.set(pageRoute, collectPageAnchors(tree));
+
+    for (const { line, message } of findExplainerProblems(tree)) {
+      problems.push(`${at(line)}: ${message}`);
+    }
 
     for (const hit of findUndefinedExpressions(tree)) {
       problems.push(
