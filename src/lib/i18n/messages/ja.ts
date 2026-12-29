@@ -28,6 +28,12 @@ export const ja: Messages = {
     editPage: "このページを編集",
     breadcrumb: "パンくずリスト",
   },
+  explainer: {
+    play: "再生",
+    pause: "一時停止",
+    replay: "もう一度再生",
+    step: "ステップ {n} / {total}",
+  },
   search: {
     label: "ドキュメントを検索",
     placeholder: "ページと API エンドポイントを検索…",

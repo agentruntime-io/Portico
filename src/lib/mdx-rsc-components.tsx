@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { createCalloutComponents } from "@/components/mdx-callouts-server";
 import { Card, CardGroup, Icon } from "@/components/mdx-cards";
+import { Actor, Explainer, Moment, Scenario } from "@/components/mdx-explainer";
 import {
   Band,
   Hero,
@@ -77,6 +78,11 @@ export function createRscMdxComponents(locale: Locale) {
     Band: (props: ComponentProps<typeof Band>) => (
       <Band {...props} locale={locale} />
     ),
+    // Rendered as-is: Explainer finds its parts by component identity.
+    Explainer,
+    Actor,
+    Scenario,
+    Moment,
     TaskList,
     Task: (props: ComponentProps<typeof Task>) => (
       <Task {...props} locale={locale} />

@@ -26,6 +26,12 @@ export const en = {
     editPage: "Edit this page",
     breadcrumb: "Breadcrumb",
   },
+  explainer: {
+    play: "Play",
+    pause: "Pause",
+    replay: "Replay",
+    step: "Step {n} of {total}",
+  },
   search: {
     label: "Search documentation",
     placeholder: "Search pages and API endpoints…",

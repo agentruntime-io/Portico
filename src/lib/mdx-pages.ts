@@ -72,7 +72,7 @@ export type LoadedMdxPage = {
 
 
 const MDX_COMPONENT_PATTERN =
-  /<(Card|CardGroup|Icon|Note|Warning|Info|Tip|Check|Danger|Steps|Step|Tab|Tabs|CodeGroup|Accordion|AccordionGroup|Frame|Expandable|Hero|HeroAction|HeroAside|HomePage|Section|Band|TaskList|Task)\b/;
+  /<(Card|CardGroup|Icon|Note|Warning|Info|Tip|Check|Danger|Steps|Step|Tab|Tabs|CodeGroup|Accordion|AccordionGroup|Frame|Expandable|Hero|HeroAction|HeroAside|HomePage|Section|Band|TaskList|Task|Explainer)\b/;
 
 /** Pages containing JSX components that require the RSC MDX compiler. */
 export function bodyUsesMdxComponents(body: string): boolean {
@@ -90,7 +90,6 @@ export function isMarketingHomePage(body: string): boolean {
 export function mdxNeedsProseEnhancements(body: string): boolean {
   return (
     bodyUsesMdxComponents(body) &&
-    !isMarketingHomePage(body) &&
     (/```mermaid/.test(body) || /```[a-z]/i.test(body))
   );
 }

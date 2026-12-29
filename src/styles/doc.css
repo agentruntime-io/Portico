@@ -13,7 +13,9 @@
 /* ------------------------------------------------------------------ */
 
 .doc-article {
+  width: 100%;
   max-width: 44rem;
+  margin-inline: auto;
 }
 
 .doc-crumbs {

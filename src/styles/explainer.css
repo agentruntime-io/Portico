@@ -1,0 +1,388 @@
+/*
+ * Visual explainer (src/components/mdx-explainer.tsx): scenario tabs, actors joined by a
+ * line, a token that moves between them, step dots, captions and optional code.
+ * `html[data-theme]` on text colours outranks the forced prose colours in globals.css.
+ */
+
+.ex {
+  /* Fixed green: a site's brand colour can be close to the red of `bad`. */
+  --ex-ok: #047857;
+  --ex-bad: #b4232f;
+  --ex-wait: var(--warn-ink);
+  --ex-tone: var(--brand-ink);
+  container-type: inline-size;
+  margin: 1.8em 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+html[data-theme="dark"] .ex {
+  --ex-ok: #5fd0a3;
+  --ex-bad: #ff8a8f;
+}
+
+.ex [data-tone="ok"] {
+  --ex-tone: var(--ex-ok);
+}
+.ex [data-tone="bad"] {
+  --ex-tone: var(--ex-bad);
+}
+.ex [data-tone="wait"] {
+  --ex-tone: var(--ex-wait);
+}
+
+html[data-theme] .ex .ex-title {
+  margin: 0;
+  padding: 14px 18px 8px;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--ink);
+}
+
+.ex-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ex-play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+.ex-play svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- scene ---------- */
+.ex-scene {
+  position: relative;
+  padding: 58px 0 18px;
+  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px var(--canvas);
+}
+
+.ex-actors {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ex-n), minmax(0, 1fr));
+}
+
+.ex-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.ex-dot {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink-3);
+  transition: border-color 0.4s, color 0.4s, box-shadow 0.4s;
+}
+
+.ex-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.ex-actor[data-here] .ex-dot {
+  border-color: var(--ex-tone);
+  color: var(--ex-tone);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ex-tone) 14%, transparent);
+}
+
+.ex-name {
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.ex-state {
+  min-height: 34px;
+  margin-top: 3px;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  animation: ex-in 0.4s ease-out;
+}
+
+.ex-actor[data-here] .ex-state {
+  color: var(--ex-tone);
+}
+
+.ex-lines {
+  position: absolute;
+  top: 87px;
+  left: calc(50% / var(--ex-n));
+  right: calc(50% / var(--ex-n));
+  display: flex;
+}
+
+.ex-line {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: var(--line-2);
+  transition: background-color 0.4s;
+}
+
+.ex-line[data-done] {
+  background: var(--ex-tone);
+}
+
+.ex-line[data-cut] {
+  background: repeating-linear-gradient(90deg, var(--ex-bad) 0 5px, transparent 5px 11px);
+}
+
+.ex-line[data-cut]::after {
+  content: "×";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--canvas);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ex-bad);
+  transform: translate(-50%, -50%);
+}
+
+.ex-token {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: calc(100% / var(--ex-n));
+  transform: translateX(calc(100% * var(--ex-at)));
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.ex-token span {
+  position: relative;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ex-tone);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--surface);
+  transition: background-color 0.4s;
+}
+
+.ex-token span::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ---------- steps and captions ---------- */
+.ex-panel {
+  padding: 6px 18px 18px;
+}
+
+.ex-panel[hidden] {
+  display: none;
+}
+
+.ex-steps {
+  display: flex;
+  margin: 0 -12px;
+}
+
+.ex-step {
+  position: relative;
+  flex: 1;
+  height: 36px;
+}
+
+.ex-step::before,
+.ex-step::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.ex-step::before {
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--line-2);
+}
+
+.ex-step:last-child::before {
+  display: none;
+}
+
+.ex-step[data-done]::before {
+  background: var(--ink-3);
+}
+
+.ex-step::after {
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--line-2);
+  box-sizing: content-box;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background-color 0.2s;
+}
+
+.ex-step[data-done]::after {
+  background: var(--ink-3);
+}
+
+.ex-step[data-tone]::after,
+.ex-step[aria-current]::after {
+  background: var(--ex-tone);
+}
+
+.ex-step[aria-current]::after {
+  width: 16px;
+  height: 16px;
+}
+
+/* Every caption takes the same cell, so the block keeps its height while it plays. */
+html[data-theme] .ex .ex-captions {
+  display: grid;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-theme] .ex .ex-captions > li {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+html[data-theme] .ex .ex-captions > li[data-on] {
+  visibility: visible;
+  animation: ex-in 0.35s ease-out;
+}
+
+.ex-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ex-tone) 13%, transparent);
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ex-tone);
+}
+
+html[data-theme] .ex .ex-extra > :last-child {
+  margin-bottom: 0;
+}
+
+html[data-theme] :is(.ex-play, .ex-step):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+@keyframes ex-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Without JavaScript every caption shows as a plain list. */
+@media (scripting: none) {
+  .ex-play,
+  .ex-steps {
+    display: none;
+  }
+
+  html[data-theme] .ex .ex-captions > li {
+    grid-area: auto;
+    visibility: visible;
+  }
+}
+
+@container (max-width: 460px) {
+  .ex-dot {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .ex-lines {
+    top: 81px;
+  }
+
+  .ex-name {
+    font-size: 12.5px;
+  }
+
+  .ex-token span,
+  .ex-state {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-token,
+  .ex-token span,
+  .ex-dot,
+  .ex-line,
+  .ex-step::after {
+    transition: none;
+  }
+
+  .ex-state,
+  html[data-theme] .ex .ex-captions > li[data-on] {
+    animation: none;
+  }
+}

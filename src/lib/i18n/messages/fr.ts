@@ -28,6 +28,12 @@ export const fr: Messages = {
     editPage: "Modifier cette page",
     breadcrumb: "Fil d'Ariane",
   },
+  explainer: {
+    play: "Lire",
+    pause: "Pause",
+    replay: "Rejouer",
+    step: "Étape {n} sur {total}",
+  },
   search: {
     label: "Rechercher dans la documentation",
     placeholder: "Rechercher des pages et des endpoints API…",
