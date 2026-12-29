@@ -5,23 +5,29 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
+    # Wait a week before proposing a new version. Security fixes are not delayed.
+    cooldown:
+      default-days: 7
     groups:
-      nextjs:
-        patterns:
-          - next
-          - eslint-config-next
-          - "@next/*"
-      react:
-        patterns:
-          - react
-          - react-dom
-          - "@types/react"
-          - "@types/react-dom"
+      # One pull request for all small updates.
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      # Big version jumps come separately, so they cannot hold up the small ones.
+      major:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+      # One pull request for all security fixes.
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
